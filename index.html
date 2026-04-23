@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The New Jerusalem — Revelation 21–22 Interactive</title>
+    <meta name="description" content="An interactive 3D visualization of the New Jerusalem described in Revelation chapters 21 and 22 of the Bible.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THE NEW JERUSALEM — Revelation 21–22
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    overflow: hidden; background: #000;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #fff; -webkit-font-smoothing: antialiased;
+}
+#scene { display: block; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+
+/* Welcome */
+#welcome-overlay {
+    position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(8,8,28,0.92), rgba(0,0,0,0.98));
+    transition: opacity 1s ease, visibility 1s ease;
+}
+#welcome-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.welcome-card {
+    text-align: center; max-width: 580px; padding: 55px 50px;
+    background: rgba(255,255,255,0.025); border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 24px; backdrop-filter: blur(30px); animation: cardFadeIn 1.2s ease-out;
+}
+.welcome-icon { font-size: 2.4rem; color: #FFD700; margin-bottom: 18px; animation: iconPulse 3s ease-in-out infinite; }
+.welcome-card h1 {
+    font-family: 'Cinzel', serif; font-size: 2.6rem; font-weight: 700;
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 40%, #FFD700 70%, #FFF8DC 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px; letter-spacing: 1px;
+}
+.welcome-card .subtitle { font-family: 'Cinzel', serif; font-size: 1rem; color: rgba(255,215,0,0.6); margin-bottom: 28px; letter-spacing: 3px; text-transform: uppercase; }
+.welcome-card .description { font-size: 0.92rem; line-height: 1.75; color: rgba(255,255,255,0.65); margin-bottom: 22px; }
+.welcome-card .instructions { font-size: 0.78rem; color: rgba(255,255,255,0.35); margin-bottom: 32px; letter-spacing: 0.5px; }
+.enter-btn {
+    font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 600; padding: 15px 48px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,165,0,0.08));
+    color: #FFD700; border: 1px solid rgba(255,215,0,0.35); border-radius: 50px;
+    cursor: pointer; transition: all 0.35s ease; letter-spacing: 2.5px; text-transform: uppercase;
+}
+.enter-btn:hover {
+    background: linear-gradient(135deg, rgba(255,215,0,0.25), rgba(255,165,0,0.15));
+    border-color: rgba(255,215,0,0.7); box-shadow: 0 0 40px rgba(255,215,0,0.15); transform: translateY(-2px);
+}
+.enter-btn:active { transform: translateY(0); }
+
+/* Scene title */
+#scene-title { position: fixed; top: 28px; left: 32px; z-index: 40; opacity: 0; transform: translateY(-8px); transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s; pointer-events: none; }
+#scene-title.visible { opacity: 1; transform: translateY(0); }
+#scene-title h1 { font-family: 'Cinzel', serif; font-size: 1.2rem; font-weight: 400; color: rgba(255,215,0,0.55); letter-spacing: 3px; }
+#scene-title p { font-size: 0.7rem; color: rgba(255,255,255,0.28); letter-spacing: 1.5px; margin-top: 5px; text-transform: uppercase; }
+
+/* Tooltip */
+#tooltip {
+    position: fixed; z-index: 45; padding: 7px 16px;
+    background: rgba(5,5,18,0.85); border: 1px solid rgba(255,215,0,0.25); border-radius: 8px;
+    backdrop-filter: blur(12px); font-family: 'Cinzel', serif; font-size: 0.78rem; color: #FFD700;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s ease; white-space: nowrap; letter-spacing: 0.5px;
+}
+
+/* Info panel */
+#info-panel {
+    position: fixed; top: 50%; right: 28px; transform: translateY(-50%) translateX(calc(100% + 40px));
+    z-index: 50; width: 380px; max-height: 80vh; overflow-y: auto;
+    background: rgba(5,5,18,0.9); border: 1px solid rgba(255,215,0,0.18); border-radius: 18px;
+    backdrop-filter: blur(25px); padding: 30px 28px;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#info-panel.visible { transform: translateY(-50%) translateX(0); }
+#info-panel::-webkit-scrollbar { width: 4px; }
+#info-panel::-webkit-scrollbar-track { background: transparent; }
+#info-panel::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.2); border-radius: 4px; }
+.panel-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 12px; }
+#info-panel h2 { font-family: 'Cinzel', serif; font-size: 1.25rem; font-weight: 600; color: #FFD700; line-height: 1.35; flex: 1; }
+.close-btn {
+    background: none; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.45);
+    font-size: 0.9rem; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s ease; flex-shrink: 0;
+}
+.close-btn:hover { color: #fff; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); }
+.verse { font-style: italic; font-size: 0.88rem; line-height: 1.8; color: rgba(255,215,0,0.75); border-left: 2px solid rgba(255,215,0,0.3); padding-left: 16px; margin-bottom: 20px; white-space: pre-line; }
+.explanation { font-size: 0.88rem; line-height: 1.75; color: rgba(255,255,255,0.7); }
+
+/* Controls HUD */
+#controls-hud {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 40;
+    display: flex; gap: 28px; padding: 10px 26px; background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; backdrop-filter: blur(10px);
+    font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 0.8px; text-transform: uppercase;
+    opacity: 0; transition: opacity 0.6s ease 0.8s; pointer-events: none;
+}
+#controls-hud.visible { opacity: 1; }
+
+@keyframes cardFadeIn { 0% { opacity: 0; transform: translateY(20px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes iconPulse { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+
+@media (max-width: 640px) {
+    .welcome-card { padding: 40px 28px; margin: 0 16px; }
+    .welcome-card h1 { font-size: 1.8rem; }
+    #info-panel { width: calc(100vw - 32px); right: 16px; max-height: 60vh; padding: 24px 20px; }
+    #controls-hud { gap: 16px; padding: 8px 18px; font-size: 0.6rem; }
+}
+</style>
+</head>
+<body>
+    <!-- Welcome Overlay -->
+    <div id="welcome-overlay">
+        <div class="welcome-card">
+            <div class="welcome-icon">✦</div>
+            <h1 id="welcome-title">The New Jerusalem</h1>
+            <p class="subtitle">Revelation 21 – 22</p>
+            <p class="description">
+                Explore an interactive 3D visualization of the holy city described by the Apostle John — 
+                the place where God dwells directly with humanity, where there is no more death or mourning, 
+                and where the glory of God is the only light needed.
+            </p>
+            <p class="instructions">
+                Click and drag to orbit &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Click elements to learn their meaning
+            </p>
+            <button id="enter-btn" class="enter-btn">Enter the Holy City</button>
+            <p class="instructions" style="margin-top:22px; color:rgba(255,215,0,0.45); font-style:italic;">Created by Nate Smith</p>
+        </div>
+    </div>
+
+    <!-- Scene Title -->
+    <div id="scene-title">
+        <h1>The New Jerusalem</h1>
+        <p>Revelation 21–22 &nbsp;·&nbsp; Interactive Visualization &nbsp;·&nbsp; Created by Nate Smith</p>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="tooltip"></div>
+
+    <!-- Info Panel -->
+    <div id="info-panel">
+        <div class="panel-header">
+            <h2 id="panel-title"></h2>
+            <button id="panel-close" class="close-btn" aria-label="Close panel">✕</button>
+        </div>
+        <div id="panel-verse" class="verse"></div>
+        <div id="panel-description" class="explanation"></div>
+    </div>
+
+    <!-- Controls HUD -->
+    <div id="controls-hud">
+        <span>🖱️ Drag to Orbit</span>
+        <span>🔍 Scroll to Zoom</span>
+        <span>👆 Click Elements</span>
+    </div>
+
+    <!-- Three.js Canvas -->
+    <canvas id="scene"></canvas>
+
+    <!-- Three.js via CDN (global builds for file:// compatibility) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/shaders/CopyShader.js"></script>
+
+<script>
+// ============================================================
+//  THE NEW JERUSALEM — Revelation 21–22
+//  Interactive 3D Visualization
+// ============================================================
+
+// ============================================================
+//  CONSTANTS
+// ============================================================
+const CITY_SIZE = 80;
+const HALF = CITY_SIZE / 2;
+const WALL_HEIGHT = 14;
+const WALL_THICKNESS = 1.5;
+const GATE_PILLAR_H = 12;
+const GATE_HW = 3.5;
+const GATE_GAP = 8;
+
+// ============================================================
+//  DOM
+// ============================================================
+const canvas = document.getElementById('scene');
+const welcomeOverlay = document.getElementById('welcome-overlay');
+const enterBtn = document.getElementById('enter-btn');
+const sceneTitle = document.getElementById('scene-title');
+const tooltipEl = document.getElementById('tooltip');
+const infoPanel = document.getElementById('info-panel');
+const panelTitle = document.getElementById('panel-title');
+const panelVerse = document.getElementById('panel-verse');
+const panelDesc = document.getElementById('panel-description');
+const panelClose = document.getElementById('panel-close');
+const controlsHud = document.getElementById('controls-hud');
+
+// ============================================================
+//  SCENE, CAMERA, RENDERER
+// ============================================================
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x030510, 0.004);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 600);
+camera.position.set(75, 48, 75);
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+// ============================================================
+//  POST-PROCESSING (Bloom)
+// ============================================================
+var composer = null;
+var useComposer = false;
+try {
+    composer = new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene, camera));
+    var bloomPass = new THREE.UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        1.0, 0.6, 0.5
+    );
+    composer.addPass(bloomPass);
+    useComposer = true;
+} catch(e) {
+    console.warn('Bloom post-processing unavailable, using standard rendering.');
+    useComposer = false;
+}
+
+// ============================================================
+//  CONTROLS
+// ============================================================
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 18;
+controls.maxDistance = 190;
+controls.maxPolarAngle = Math.PI / 2.05;
+controls.target.set(0, 4, 0);
+controls.update();
+
+// ============================================================
+//  CLOCK
+// ============================================================
+const clock = new THREE.Clock();
+
+// ============================================================
+//  MATERIALS
+// ============================================================
+const mat = {
+    goldenStreet: new THREE.MeshStandardMaterial({
+        color: 0xDAA520, metalness: 0.75, roughness: 0.25,
+        emissive: 0xDAA520, emissiveIntensity: 0.06,
+    }),
+    thronePlatform: new THREE.MeshStandardMaterial({
+        color: 0xFFD700, metalness: 0.85, roughness: 0.18,
+        emissive: 0xFFD700, emissiveIntensity: 0.15,
+    }),
+    throneCrystal: new THREE.MeshStandardMaterial({
+        color: 0xFFFFFF, emissive: 0xFFEECC, emissiveIntensity: 1.2,
+        transparent: true, opacity: 0.88, metalness: 0.05, roughness: 0.08,
+    }),
+    throneRing: new THREE.MeshStandardMaterial({
+        color: 0xFFD700, emissive: 0xFFD700, emissiveIntensity: 0.6,
+        metalness: 0.5, roughness: 0.25,
+    }),
+    wall: new THREE.MeshStandardMaterial({
+        color: 0x88CCAA, transparent: true, opacity: 0.32,
+        emissive: 0x88CCAA, emissiveIntensity: 0.08,
+        side: THREE.DoubleSide, metalness: 0.15, roughness: 0.45,
+    }),
+    gate: new THREE.MeshStandardMaterial({
+        color: 0xFFF0E0, emissive: 0xFFF0E0, emissiveIntensity: 0.15,
+        metalness: 0.45, roughness: 0.28,
+    }),
+    treeTrunk: new THREE.MeshStandardMaterial({ color: 0x8B6914, roughness: 0.9 }),
+    treeCanopy: new THREE.MeshStandardMaterial({
+        color: 0x228B22, emissive: 0x44CC44, emissiveIntensity: 0.18, roughness: 0.55,
+    }),
+    treeFruit: new THREE.MeshStandardMaterial({
+        color: 0xFFD700, emissive: 0xFFA500, emissiveIntensity: 0.5,
+        metalness: 0.3, roughness: 0.35,
+    }),
+    outerGround: new THREE.MeshStandardMaterial({ color: 0x080818, roughness: 1.0 }),
+};
+
+const gemColors = [
+    0xE8D5B7, 0x0F52BA, 0xA8C3BC, 0x50C878,
+    0xE25822, 0xB22222, 0xDFFF00, 0x76D7EA,
+    0xFFBF00, 0x7CFC00, 0x6651A9, 0x9966CC,
+];
+
+// ============================================================
+//  COLLECTABLES
+// ============================================================
+const clickableGroups = [];
+let throneCrystalMesh, throneRingMesh, throneLight;
+let riverMesh, starField, throneParticles, ambientDust;
+
+// ============================================================
+//  RIVER SHADER
+// ============================================================
+const riverUniforms = { uTime: { value: 0 } };
+const riverMaterial = new THREE.ShaderMaterial({
+    uniforms: riverUniforms,
+    vertexShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        void main() {
+            vUv = uv;
+            vec3 pos = position;
+            pos.z += sin(pos.x * 4.0 + uTime * 2.5) * 0.06;
+            pos.z += cos(pos.y * 3.0 + uTime * 1.8) * 0.04;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+    `,
+    fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        void main() {
+            vec2 uv = vUv;
+            float flowY = uv.y + uTime * 0.12;
+            float p1 = sin(flowY * 28.0) * 0.5 + 0.5;
+            float p2 = sin(flowY * 42.0 + uv.x * 9.0) * 0.5 + 0.5;
+            float p3 = sin(uv.x * 14.0 + uTime * 0.6) * 0.5 + 0.5;
+            float combined = p1 * 0.45 + p2 * 0.35 + p3 * 0.2;
+            vec3 deep = vec3(0.15, 0.55, 0.9);
+            vec3 bright = vec3(0.55, 0.88, 1.0);
+            vec3 color = mix(deep, bright, combined);
+            float edge = smoothstep(0.0, 0.18, uv.x) * smoothstep(1.0, 0.82, uv.x);
+            float sparkle = pow(sin(flowY * 55.0 + uv.x * 22.0 + uTime * 3.5) * 0.5 + 0.5, 10.0);
+            color += sparkle * 0.35;
+            gl_FragColor = vec4(color, edge * 0.72);
+        }
+    `,
+    transparent: true, side: THREE.DoubleSide, depthWrite: false,
+});
+
+// ============================================================
+//  HELPER: Text Sprite
+// ============================================================
+function createTextSprite(text, fontSize) {
+    fontSize = fontSize || 44;
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 96;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.shadowColor = '#FFD700'; ctx.shadowBlur = 12;
+    ctx.font = 'bold ' + fontSize + 'px Cinzel, Georgia, serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFD700';
+    ctx.fillText(text, c.width / 2, c.height / 2);
+    ctx.shadowBlur = 0;
+    ctx.fillText(text, c.width / 2, c.height / 2);
+    var tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    var s = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false })
+    );
+    s.scale.set(7, 1.3, 1);
+    return s;
+}
+
+// ============================================================
+//  HELPER: Create Tree (ENHANCED — branches, layered canopy, hanging fruit)
+// ============================================================
+function createTree(x, z, scale) {
+    scale = scale || 1;
+    var g = new THREE.Group();
+    var S = scale;
+
+    // Main trunk — tapered
+    var trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15 * S, 0.32 * S, 3.2 * S, 10), mat.treeTrunk
+    );
+    trunk.position.y = 1.6 * S;
+    g.add(trunk);
+
+    // Visible branches (3 main branches forking off)
+    var branchMat = mat.treeTrunk;
+    var branches = [
+        { ax: 0.55, az: 0.3, ry: 0, len: 1.8 },
+        { ax: -0.4, az: -0.5, ry: Math.PI * 0.7, len: 1.6 },
+        { ax: 0.0, az: 0.55, ry: Math.PI * 1.3, len: 1.5 },
+        { ax: -0.3, az: 0.1, ry: Math.PI * 0.35, len: 1.3 },
+    ];
+    for (var bi = 0; bi < branches.length; bi++) {
+        var b = branches[bi];
+        var brGeo = new THREE.CylinderGeometry(0.04 * S, 0.1 * S, b.len * S, 6);
+        var br = new THREE.Mesh(brGeo, branchMat);
+        br.position.set(b.ax * S, (2.4 + bi * 0.25) * S, b.az * S);
+        br.rotation.z = 0.6 + bi * 0.15;
+        br.rotation.y = b.ry;
+        g.add(br);
+    }
+
+    // Multi-layered canopy (icosahedrons at different detail levels)
+    var canopyData = [
+        [0, 3.6, 0, 1.05, 2], [-0.65, 3.1, 0.55, 0.78, 1],
+        [0.55, 3.3, -0.42, 0.88, 2], [0.15, 4.0, 0.28, 0.68, 1],
+        [-0.42, 2.9, -0.52, 0.62, 1], [0.32, 3.7, 0.45, 0.55, 1],
+        [-0.25, 4.2, -0.15, 0.48, 1], [0.55, 2.75, 0.2, 0.52, 1],
+    ];
+    for (var ci = 0; ci < canopyData.length; ci++) {
+        var cd = canopyData[ci];
+        var cm = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(cd[3] * S, cd[4]), mat.treeCanopy
+        );
+        cm.position.set(cd[0] * S, cd[1] * S, cd[2] * S);
+        g.add(cm);
+    }
+
+    // Glowing fruit — 12 fruits (one for each month per Rev 22:2)
+    for (var fi = 0; fi < 12; fi++) {
+        var fa = (fi / 12) * Math.PI * 2;
+        var fr = (0.4 + Math.random() * 0.65) * S;
+        var fy = (2.5 + Math.random() * 1.8) * S;
+        var frMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.11 * S, 10, 8), mat.treeFruit
+        );
+        frMesh.position.set(Math.cos(fa) * fr, fy, Math.sin(fa) * fr);
+        g.add(frMesh);
+
+        // Fruit stem (tiny cylinder hanging down)
+        var stem = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.012 * S, 0.012 * S, 0.15 * S, 4), mat.treeTrunk
+        );
+        stem.position.set(Math.cos(fa) * fr, fy + 0.1 * S, Math.sin(fa) * fr);
+        g.add(stem);
+    }
+
+    // Small point light per tree for glow
+    var treeGlow = new THREE.PointLight(0x44FF44, 0.3, 5, 2);
+    treeGlow.position.set(0, 3.5 * S, 0);
+    g.add(treeGlow);
+
+    g.position.set(x, 0, z);
+    g.userData.infoKey = 'tree';
+    return g;
+}
+
+// ============================================================
+//  HELPER: Create Gate (ENHANCED — ornate pearl gate with glow)
+// ============================================================
+function createGate(tribeName) {
+    var g = new THREE.Group();
+    var hw = GATE_HW, pH = GATE_PILLAR_H, pR = 0.45;
+
+    // Pearl material (iridescent shimmer)
+    var pearlMat = new THREE.MeshStandardMaterial({
+        color: 0xFFF5E6, emissive: 0xFFE8CC, emissiveIntensity: 0.18,
+        metalness: 0.2, roughness: 0.15,
+    });
+
+    for (var side = -1; side <= 1; side += 2) {
+        // Main column (fluted look — octagonal)
+        var pillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(pR, pR * 1.15, pH, 8), pearlMat
+        );
+        pillar.position.set(side * hw, pH / 2, 0);
+        g.add(pillar);
+
+        // Column base (wider pedestal)
+        var base = new THREE.Mesh(
+            new THREE.CylinderGeometry(pR * 1.4, pR * 1.5, 0.6, 8), pearlMat
+        );
+        base.position.set(side * hw, 0.3, 0);
+        g.add(base);
+
+        // Column capital (ornate top)
+        var capital = new THREE.Mesh(
+            new THREE.CylinderGeometry(pR * 1.35, pR * 0.9, 0.5, 8), pearlMat
+        );
+        capital.position.set(side * hw, pH + 0.1, 0);
+        g.add(capital);
+
+        // Pearl sphere on top
+        var pearl = new THREE.Mesh(
+            new THREE.SphereGeometry(pR * 1.1, 16, 12), pearlMat
+        );
+        pearl.position.set(side * hw, pH + 0.65, 0);
+        g.add(pearl);
+
+        // Decorative rings on column (3 bands)
+        for (var ri = 0; ri < 3; ri++) {
+            var ring = new THREE.Mesh(
+                new THREE.TorusGeometry(pR * 1.05, 0.04, 6, 16), mat.throneRing
+            );
+            ring.position.set(side * hw, 2.5 + ri * 3.5, 0);
+            ring.rotation.x = Math.PI / 2;
+            g.add(ring);
+        }
+    }
+
+    // Main arch — thicker, more ornate
+    var archCurve = new THREE.CubicBezierCurve3(
+        new THREE.Vector3(-hw, pH, 0),
+        new THREE.Vector3(-hw * 0.6, pH + 4.0, 0),
+        new THREE.Vector3(hw * 0.6, pH + 4.0, 0),
+        new THREE.Vector3(hw, pH, 0)
+    );
+    var arch = new THREE.Mesh(
+        new THREE.TubeGeometry(archCurve, 32, 0.28, 8, false), pearlMat
+    );
+    g.add(arch);
+
+    // Inner decorative arch (thinner, golden)
+    var innerArch = new THREE.CubicBezierCurve3(
+        new THREE.Vector3(-hw * 0.85, pH + 0.3, 0),
+        new THREE.Vector3(-hw * 0.45, pH + 3.4, 0),
+        new THREE.Vector3(hw * 0.45, pH + 3.4, 0),
+        new THREE.Vector3(hw * 0.85, pH + 0.3, 0)
+    );
+    var innerArchMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(innerArch, 24, 0.12, 6, false), mat.throneRing
+    );
+    g.add(innerArchMesh);
+
+    // Gate glow plane (vertical, inside the arch opening)
+    var gateGlowMat = new THREE.MeshBasicMaterial({
+        color: 0xFFEECC, transparent: true, opacity: 0.04,
+        side: THREE.DoubleSide, depthWrite: false,
+    });
+    var gateGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(hw * 1.8, pH * 0.85), gateGlowMat
+    );
+    gateGlow.position.set(0, pH * 0.45, 0);
+    g.add(gateGlow);
+
+    // Keystone at top of arch
+    var keystone = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.35, 0), mat.throneRing
+    );
+    keystone.position.set(0, pH + 3.8, 0);
+    keystone.rotation.y = Math.PI / 4;
+    g.add(keystone);
+
+    // Tribe label
+    var label = createTextSprite(tribeName);
+    label.position.set(0, pH + 5, 0);
+    g.add(label);
+
+    // Point light at gate
+    var gateLight = new THREE.PointLight(0xFFEECC, 0.5, 12, 2);
+    gateLight.position.set(0, pH * 0.5, 0);
+    g.add(gateLight);
+
+    g.userData.infoKey = 'gate';
+    return g;
+}
+
+// ============================================================
+//  SCENE CONSTRUCTION
+// ============================================================
+function init() {
+    // ---------- LIGHTING ----------
+    scene.add(new THREE.AmbientLight(0x1a1a3a, 0.55));
+
+    throneLight = new THREE.PointLight(0xFFF0D0, 2.5, 130, 1.5);
+    throneLight.position.set(0, 6, 0);
+    scene.add(throneLight);
+
+    var highLight = new THREE.PointLight(0xFFD700, 1.2, 160, 1.8);
+    highLight.position.set(0, 22, 0);
+    scene.add(highLight);
+
+    var dirLight = new THREE.DirectionalLight(0x334466, 0.4);
+    dirLight.position.set(50, 60, 40);
+    scene.add(dirLight);
+
+    // ---------- SKY ----------
+    var skyGeo = new THREE.SphereGeometry(480, 32, 32);
+    var skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 512; skyCanvas.height = 512;
+    var skyCtx = skyCanvas.getContext('2d');
+    var grad = skyCtx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#010412');
+    grad.addColorStop(0.45, '#030820');
+    grad.addColorStop(1, '#070e38');
+    skyCtx.fillStyle = grad;
+    skyCtx.fillRect(0, 0, 512, 512);
+    var skyTex = new THREE.CanvasTexture(skyCanvas);
+    var skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide });
+    skyMat.fog = false;
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    // Stars
+    var starCount = 3000;
+    var starPos = new Float32Array(starCount * 3);
+    var starCols = new Float32Array(starCount * 3);
+    for (var i = 0; i < starCount; i++) {
+        var r = 220 + Math.random() * 240;
+        var theta = Math.random() * Math.PI * 2;
+        var phi = Math.acos(2 * Math.random() - 1);
+        starPos[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = Math.abs(r * Math.sin(phi) * Math.sin(theta));
+        starPos[i * 3 + 2] = r * Math.cos(phi);
+        // Slight color variation
+        var warmth = Math.random();
+        starCols[i * 3]     = 0.85 + warmth * 0.15;
+        starCols[i * 3 + 1] = 0.85 + warmth * 0.1;
+        starCols[i * 3 + 2] = 1.0;
+    }
+    var starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCols, 3));
+    var starMatl = new THREE.PointsMaterial({
+        size: 0.5, transparent: true, opacity: 0.6,
+        sizeAttenuation: true, vertexColors: true,
+    });
+    starMatl.fog = false;
+    starField = new THREE.Points(starGeo, starMatl);
+    scene.add(starField);
+
+    // ---------- GROUND ----------
+    var outerGround = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), mat.outerGround);
+    outerGround.rotation.x = -Math.PI / 2;
+    outerGround.position.y = -0.05;
+    scene.add(outerGround);
+
+    // Inner ground with engraved pattern (concentric circles)
+    var innerGround = new THREE.Mesh(
+        new THREE.PlaneGeometry(CITY_SIZE, CITY_SIZE), mat.goldenStreet
+    );
+    innerGround.rotation.x = -Math.PI / 2;
+    innerGround.position.y = 0.02;
+    innerGround.userData.infoKey = 'street';
+    clickableGroups.push(innerGround);
+    scene.add(innerGround);
+
+    // Floor pattern: concentric golden ring inlays
+    var ringPatternMat = new THREE.MeshStandardMaterial({
+        color: 0xFFD700, emissive: 0xFFD700, emissiveIntensity: 0.12,
+        metalness: 0.9, roughness: 0.15, side: THREE.DoubleSide,
+    });
+    for (var ri = 1; ri <= 4; ri++) {
+        var ringMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(ri * 8, 0.15, 4, 64), ringPatternMat
+        );
+        ringMesh.rotation.x = Math.PI / 2;
+        ringMesh.position.y = 0.04;
+        scene.add(ringMesh);
+    }
+
+    // ---------- BUILD EVERYTHING ----------
+    buildWalls();
+    buildFoundations();
+    buildGates();
+    buildThrone();
+    buildRiver();
+    buildTrees();
+    buildThroneParticles();
+    buildAmbientDust();
+    buildLightBeams();
+    setupInteraction();
+    animate();
+}
+
+// ============================================================
+//  BUILD: Walls (ENHANCED — corner towers, merlons, inner ledge)
+// ============================================================
+function buildWalls() {
+    var gatePos = [-20, 0, 20];
+    var gap = GATE_GAP / 2;
+
+    function wallSegments(gp) {
+        var segs = [];
+        var start = -HALF;
+        for (var i = 0; i < gp.length; i++) {
+            var gs = gp[i] - gap;
+            if (gs > start) segs.push([start, gs]);
+            start = gp[i] + gap;
+        }
+        if (start < HALF) segs.push([start, HALF]);
+        return segs;
+    }
+
+    var segs = wallSegments(gatePos);
+
+    // North & South walls
+    for (var zs = 0; zs < 2; zs++) {
+        var zSign = zs === 0 ? 1 : -1;
+        for (var si = 0; si < segs.length; si++) {
+            var s = segs[si][0], e = segs[si][1];
+            var len = e - s;
+            // Main wall body
+            var w = new THREE.Mesh(
+                new THREE.BoxGeometry(len, WALL_HEIGHT, WALL_THICKNESS), mat.wall
+            );
+            w.position.set((s + e) / 2, WALL_HEIGHT / 2, zSign * HALF);
+            w.userData.infoKey = 'wall';
+            clickableGroups.push(w);
+            scene.add(w);
+
+            // Top ledge (parapet)
+            var ledge = new THREE.Mesh(
+                new THREE.BoxGeometry(len, 0.4, WALL_THICKNESS + 0.5), mat.wall
+            );
+            ledge.position.set((s + e) / 2, WALL_HEIGHT + 0.2, zSign * HALF);
+            scene.add(ledge);
+
+            // Merlons (crenellations) along the top
+            var merlonCount = Math.floor(len / 3);
+            for (var mi = 0; mi < merlonCount; mi++) {
+                var mx = s + (mi + 0.5) * (len / merlonCount);
+                var merlon = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.2, 1.2, WALL_THICKNESS * 0.6), mat.wall
+                );
+                merlon.position.set(mx, WALL_HEIGHT + 1.0, zSign * HALF);
+                scene.add(merlon);
+            }
+        }
+    }
+
+    // East & West walls
+    for (var xs = 0; xs < 2; xs++) {
+        var xSign = xs === 0 ? 1 : -1;
+        for (var si = 0; si < segs.length; si++) {
+            var s = segs[si][0], e = segs[si][1];
+            var len = e - s;
+            var w = new THREE.Mesh(
+                new THREE.BoxGeometry(WALL_THICKNESS, WALL_HEIGHT, len), mat.wall
+            );
+            w.position.set(xSign * HALF, WALL_HEIGHT / 2, (s + e) / 2);
+            w.userData.infoKey = 'wall';
+            clickableGroups.push(w);
+            scene.add(w);
+
+            // Top ledge
+            var ledge = new THREE.Mesh(
+                new THREE.BoxGeometry(WALL_THICKNESS + 0.5, 0.4, len), mat.wall
+            );
+            ledge.position.set(xSign * HALF, WALL_HEIGHT + 0.2, (s + e) / 2);
+            scene.add(ledge);
+
+            // Merlons
+            var merlonCount = Math.floor(len / 3);
+            for (var mi = 0; mi < merlonCount; mi++) {
+                var mz = s + (mi + 0.5) * (len / merlonCount);
+                var merlon = new THREE.Mesh(
+                    new THREE.BoxGeometry(WALL_THICKNESS * 0.6, 1.2, 1.2), mat.wall
+                );
+                merlon.position.set(xSign * HALF, WALL_HEIGHT + 1.0, mz);
+                scene.add(merlon);
+            }
+        }
+    }
+
+    // Corner towers (4 corners)
+    var towerMat = new THREE.MeshStandardMaterial({
+        color: 0x99DDBB, transparent: true, opacity: 0.45,
+        emissive: 0x99DDBB, emissiveIntensity: 0.1,
+        metalness: 0.2, roughness: 0.4,
+    });
+    var corners = [ [HALF, HALF], [HALF, -HALF], [-HALF, HALF], [-HALF, -HALF] ];
+    for (var ci = 0; ci < corners.length; ci++) {
+        var cx = corners[ci][0], cz = corners[ci][1];
+        // Tower body
+        var tower = new THREE.Mesh(
+            new THREE.CylinderGeometry(2.2, 2.5, WALL_HEIGHT + 4, 8), towerMat
+        );
+        tower.position.set(cx, (WALL_HEIGHT + 4) / 2, cz);
+        tower.userData.infoKey = 'wall';
+        clickableGroups.push(tower);
+        scene.add(tower);
+
+        // Tower cap (cone roof)
+        var cap = new THREE.Mesh(
+            new THREE.ConeGeometry(2.8, 3.5, 8), towerMat
+        );
+        cap.position.set(cx, WALL_HEIGHT + 4 + 1.75, cz);
+        scene.add(cap);
+
+        // Tower light
+        var tLight = new THREE.PointLight(0x88DDAA, 0.4, 15, 2);
+        tLight.position.set(cx, WALL_HEIGHT + 6, cz);
+        scene.add(tLight);
+
+        // Golden finial atop tower
+        var finial = new THREE.Mesh(
+            new THREE.SphereGeometry(0.4, 8, 6), mat.throneRing
+        );
+        finial.position.set(cx, WALL_HEIGHT + 7.3, cz);
+        scene.add(finial);
+    }
+}
+
+// ============================================================
+//  BUILD: Foundation Stones (ENHANCED — faceted gems)
+// ============================================================
+function buildFoundations() {
+    var positions = [];
+    var offset = HALF - 1.2;
+    [-25, 0, 25].forEach(function(x) { positions.push({ x: x, z: offset, rotated: false }); });
+    [25, 0, -25].forEach(function(z) { positions.push({ x: offset, z: z, rotated: true }); });
+    [25, 0, -25].forEach(function(x) { positions.push({ x: x, z: -offset, rotated: false }); });
+    [-25, 0, 25].forEach(function(z) { positions.push({ x: -offset, z: z, rotated: true }); });
+
+    for (var i = 0; i < positions.length; i++) {
+        var p = positions[i];
+        var color = gemColors[i];
+        var fMat = new THREE.MeshStandardMaterial({
+            color: color, emissive: color, emissiveIntensity: 0.45,
+            metalness: 0.35, roughness: 0.25, transparent: true, opacity: 0.85,
+        });
+
+        var stoneGroup = new THREE.Group();
+
+        // Base pedestal
+        var base = new THREE.Mesh(
+            new THREE.BoxGeometry(p.rotated ? 2.2 : 5.5, 1.2, p.rotated ? 5.5 : 2.2), fMat
+        );
+        base.position.y = 0.6;
+        stoneGroup.add(base);
+
+        // Central faceted gem (octahedron)
+        var gem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.8, 0), fMat
+        );
+        gem.position.y = 1.8;
+        gem.rotation.y = Math.PI / 4;
+        stoneGroup.add(gem);
+
+        // Small dot lights under gems
+        var gLight = new THREE.PointLight(color, 0.25, 6, 2);
+        gLight.position.y = 1.5;
+        stoneGroup.add(gLight);
+
+        stoneGroup.position.set(p.x, 0, p.z);
+        stoneGroup.userData.infoKey = 'foundation';
+        clickableGroups.push(stoneGroup);
+        scene.add(stoneGroup);
+    }
+}
+
+// ============================================================
+//  BUILD: Gates
+// ============================================================
+function buildGates() {
+    var gateData = [
+        { x: -20, z: HALF, ry: 0, tribe: 'Reuben' },
+        { x: 0, z: HALF, ry: 0, tribe: 'Judah' },
+        { x: 20, z: HALF, ry: 0, tribe: 'Levi' },
+        { x: HALF, z: 20, ry: -Math.PI / 2, tribe: 'Joseph' },
+        { x: HALF, z: 0, ry: -Math.PI / 2, tribe: 'Benjamin' },
+        { x: HALF, z: -20, ry: -Math.PI / 2, tribe: 'Dan' },
+        { x: 20, z: -HALF, ry: Math.PI, tribe: 'Simeon' },
+        { x: 0, z: -HALF, ry: Math.PI, tribe: 'Issachar' },
+        { x: -20, z: -HALF, ry: Math.PI, tribe: 'Zebulun' },
+        { x: -HALF, z: -20, ry: Math.PI / 2, tribe: 'Gad' },
+        { x: -HALF, z: 0, ry: Math.PI / 2, tribe: 'Asher' },
+        { x: -HALF, z: 20, ry: Math.PI / 2, tribe: 'Naphtali' },
+    ];
+    for (var i = 0; i < gateData.length; i++) {
+        var d = gateData[i];
+        var g = createGate(d.tribe);
+        g.position.set(d.x, 0, d.z);
+        g.rotation.y = d.ry;
+        clickableGroups.push(g);
+        scene.add(g);
+    }
+}
+
+// ============================================================
+//  BUILD: Throne (ENHANCED — seat, backrest, canopy pillars, more rings)
+// ============================================================
+function buildThrone() {
+    var throneGroup = new THREE.Group();
+    throneGroup.userData.infoKey = 'throne';
+
+    // 5-tier stepped platform (more levels = more grandeur)
+    var platforms = [
+        { r1: 10, r2: 10.5, h: 0.4, y: 0.2, s: 12 },
+        { r1: 8.5, r2: 9.0, h: 0.4, y: 0.6, s: 12 },
+        { r1: 7, r2: 7.5, h: 0.4, y: 1.0, s: 12 },
+        { r1: 5.5, r2: 6.0, h: 0.45, y: 1.425, s: 12 },
+        { r1: 4, r2: 4.3, h: 0.5, y: 1.90, s: 12 },
+    ];
+    for (var pi = 0; pi < platforms.length; pi++) {
+        var p = platforms[pi];
+        var pm = new THREE.Mesh(
+            new THREE.CylinderGeometry(p.r1, p.r2, p.h, p.s), mat.thronePlatform
+        );
+        pm.position.y = p.y;
+        throneGroup.add(pm);
+    }
+
+    // Throne seat (actual chair shape)
+    var seatMat = new THREE.MeshStandardMaterial({
+        color: 0xFFD700, emissive: 0xFFD700, emissiveIntensity: 0.25,
+        metalness: 0.8, roughness: 0.15,
+    });
+    // Seat
+    var seat = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.35, 2.8), seatMat
+    );
+    seat.position.y = 2.5;
+    throneGroup.add(seat);
+    // Backrest
+    var backrest = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 3.5, 0.35), seatMat
+    );
+    backrest.position.set(0, 4.2, -1.22);
+    throneGroup.add(backrest);
+    // Armrests
+    for (var arm = -1; arm <= 1; arm += 2) {
+        var armrest = new THREE.Mesh(
+            new THREE.BoxGeometry(0.3, 0.8, 2.2), seatMat
+        );
+        armrest.position.set(arm * 1.45, 2.9, -0.2);
+        throneGroup.add(armrest);
+    }
+
+    // 6 Canopy pillars around the throne
+    var canopyR = 5.0;
+    var canopyH = 10;
+    var pillarMat = new THREE.MeshStandardMaterial({
+        color: 0xFFD700, emissive: 0xFFD700, emissiveIntensity: 0.1,
+        metalness: 0.7, roughness: 0.2,
+    });
+    for (var cp = 0; cp < 6; cp++) {
+        var cpAngle = (cp / 6) * Math.PI * 2;
+        var cpx = Math.cos(cpAngle) * canopyR;
+        var cpz = Math.sin(cpAngle) * canopyR;
+        // Pillar
+        var cpillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.2, 0.25, canopyH, 8), pillarMat
+        );
+        cpillar.position.set(cpx, canopyH / 2, cpz);
+        throneGroup.add(cpillar);
+        // Pillar capital
+        var cpCap = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.4, 0.2, 0.4, 8), pillarMat
+        );
+        cpCap.position.set(cpx, canopyH + 0.1, cpz);
+        throneGroup.add(cpCap);
+    }
+
+    // Canopy ring at top connecting pillars
+    var canopyRingMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(canopyR, 0.18, 6, 24), pillarMat
+    );
+    canopyRingMesh.position.y = canopyH + 0.1;
+    canopyRingMesh.rotation.x = Math.PI / 2;
+    throneGroup.add(canopyRingMesh);
+
+    // Floating crystal (larger, more detail)
+    throneCrystalMesh = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(2.8, 2), mat.throneCrystal
+    );
+    throneCrystalMesh.position.y = 7.5;
+    throneGroup.add(throneCrystalMesh);
+
+    // Inner crystal (smaller, brighter core)
+    var innerCore = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.0, 1),
+        new THREE.MeshStandardMaterial({
+            color: 0xFFFFFF, emissive: 0xFFFFDD, emissiveIntensity: 1.8,
+            transparent: true, opacity: 0.95,
+        })
+    );
+    innerCore.position.y = 7.5;
+    throneGroup.add(innerCore);
+
+    // 3 orbiting rings at different angles
+    throneRingMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(4.5, 0.1, 8, 64), mat.throneRing
+    );
+    throneRingMesh.position.y = 7.5;
+    throneRingMesh.rotation.x = Math.PI / 3;
+    throneGroup.add(throneRingMesh);
+
+    var ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(3.8, 0.08, 8, 64), mat.throneRing
+    );
+    ring2.position.y = 7.5;
+    ring2.rotation.x = Math.PI / 2;
+    ring2.rotation.z = Math.PI / 4;
+    throneGroup.add(ring2);
+
+    var ring3 = new THREE.Mesh(
+        new THREE.TorusGeometry(5.2, 0.06, 6, 48), mat.throneRing
+    );
+    ring3.position.y = 7.5;
+    ring3.rotation.x = Math.PI / 5;
+    ring3.rotation.y = Math.PI / 3;
+    throneGroup.add(ring3);
+
+    // Radiating golden walkways (8 directions)
+    for (var wi = 0; wi < 8; wi++) {
+        var walkway = new THREE.Mesh(
+            new THREE.BoxGeometry(1.8, 0.15, 14), mat.thronePlatform
+        );
+        walkway.position.y = 0.08;
+        walkway.rotation.y = (wi / 8) * Math.PI;
+        throneGroup.add(walkway);
+    }
+
+    clickableGroups.push(throneGroup);
+    scene.add(throneGroup);
+}
+
+// ============================================================
+//  BUILD: River (ENHANCED — banks, mist particles, wider)
+// ============================================================
+function buildRiver() {
+    var riverGeo = new THREE.PlaneGeometry(5.5, 48, 24, 72);
+    riverMesh = new THREE.Mesh(riverGeo, riverMaterial);
+    riverMesh.rotation.x = -Math.PI / 2;
+    riverMesh.position.set(0, 0.18, 24);
+    riverMesh.userData.infoKey = 'river';
+    clickableGroups.push(riverMesh);
+    scene.add(riverMesh);
+
+    // Glow under river
+    var glowMat = new THREE.MeshBasicMaterial({
+        color: 0x3399FF, transparent: true, opacity: 0.08,
+        side: THREE.DoubleSide, depthWrite: false,
+    });
+    var glow = new THREE.Mesh(new THREE.PlaneGeometry(7, 50), glowMat);
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(0, 0.04, 24);
+    scene.add(glow);
+
+    // Riverbanks (slightly raised edges)
+    var bankMat = new THREE.MeshStandardMaterial({
+        color: 0xCCB060, metalness: 0.5, roughness: 0.35,
+        emissive: 0xCCB060, emissiveIntensity: 0.04,
+    });
+    for (var bankSide = -1; bankSide <= 1; bankSide += 2) {
+        var bank = new THREE.Mesh(
+            new THREE.BoxGeometry(0.6, 0.3, 48), bankMat
+        );
+        bank.position.set(bankSide * 3.2, 0.15, 24);
+        scene.add(bank);
+    }
+
+    // River mist particles
+    var mistCount = 120;
+    var mistPos = new Float32Array(mistCount * 3);
+    for (var i = 0; i < mistCount; i++) {
+        mistPos[i * 3]     = (Math.random() - 0.5) * 6;
+        mistPos[i * 3 + 1] = 0.3 + Math.random() * 1.2;
+        mistPos[i * 3 + 2] = Math.random() * 48;
+    }
+    var mistGeo = new THREE.BufferGeometry();
+    mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+    var mistMat = new THREE.PointsMaterial({
+        color: 0xAADDFF, size: 0.6, transparent: true, opacity: 0.12,
+        sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    scene.add(new THREE.Points(mistGeo, mistMat));
+}
+
+// ============================================================
+//  BUILD: Trees
+// ============================================================
+function buildTrees() {
+    var zPos = [5, 11, 17, 23, 29, 35];
+    var xOff = [-4.5, 4.5];
+    for (var zi = 0; zi < zPos.length; zi++) {
+        for (var xi = 0; xi < xOff.length; xi++) {
+            var scale = 0.85 + Math.random() * 0.35;
+            var tree = createTree(xOff[xi], zPos[zi], scale);
+            clickableGroups.push(tree);
+            scene.add(tree);
+        }
+    }
+}
+
+// ============================================================
+//  BUILD: Throne Particles (ENHANCED — more, spiral pattern)
+// ============================================================
+function buildThroneParticles() {
+    var count = 320;
+    var positions = new Float32Array(count * 3);
+    for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var r = Math.random() * 3.5;
+        positions[i * 3]     = Math.cos(a) * r;
+        positions[i * 3 + 1] = 2 + Math.random() * 28;
+        positions[i * 3 + 2] = Math.sin(a) * r;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    var pMat = new THREE.PointsMaterial({
+        color: 0xFFE8B0, size: 0.3, transparent: true, opacity: 0.6,
+        sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    throneParticles = new THREE.Points(geo, pMat);
+    scene.add(throneParticles);
+}
+
+function updateThroneParticles(time) {
+    var pos = throneParticles.geometry.attributes.position.array;
+    for (var i = 0; i < pos.length / 3; i++) {
+        // Spiral ascent
+        var speed = 0.02 + (i % 5) * 0.005;
+        pos[i * 3 + 1] += speed;
+        var spiralSpeed = 0.3 + (i % 3) * 0.15;
+        pos[i * 3]     += Math.sin(time * spiralSpeed + i * 0.5) * 0.006;
+        pos[i * 3 + 2] += Math.cos(time * spiralSpeed + i * 0.7) * 0.006;
+
+        if (pos[i * 3 + 1] > 35) {
+            var a = Math.random() * Math.PI * 2;
+            var r = Math.random() * 3.5;
+            pos[i * 3]     = Math.cos(a) * r;
+            pos[i * 3 + 1] = 2 + Math.random() * 3;
+            pos[i * 3 + 2] = Math.sin(a) * r;
+        }
+    }
+    throneParticles.geometry.attributes.position.needsUpdate = true;
+}
+
+// ============================================================
+//  BUILD: Ambient Dust (ENHANCED — more particles)
+// ============================================================
+function buildAmbientDust() {
+    var count = 400;
+    var positions = new Float32Array(count * 3);
+    for (var i = 0; i < count; i++) {
+        positions[i * 3]     = (Math.random() - 0.5) * 100;
+        positions[i * 3 + 1] = 0.3 + Math.random() * 25;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    var dMat = new THREE.PointsMaterial({
+        color: 0xFFD700, size: 0.2, transparent: true, opacity: 0.2,
+        sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    ambientDust = new THREE.Points(geo, dMat);
+    scene.add(ambientDust);
+}
+
+function updateAmbientDust(time) {
+    var pos = ambientDust.geometry.attributes.position.array;
+    for (var i = 0; i < pos.length / 3; i++) {
+        pos[i * 3]     += Math.sin(time * 0.2 + i * 0.4) * 0.003;
+        pos[i * 3 + 1] += Math.sin(time * 0.3 + i * 0.6) * 0.002;
+        pos[i * 3 + 2] += Math.cos(time * 0.22 + i * 0.3) * 0.003;
+    }
+    ambientDust.geometry.attributes.position.needsUpdate = true;
+}
+
+// ============================================================
+//  BUILD: Light Beams (NEW — vertical beams of glory from throne)
+// ============================================================
+function buildLightBeams() {
+    var beamMat = new THREE.MeshBasicMaterial({
+        color: 0xFFEECC, transparent: true, opacity: 0.025,
+        side: THREE.DoubleSide, depthWrite: false,
+        blending: THREE.AdditiveBlending,
+    });
+    // 4 tall vertical light planes radiating from center
+    for (var bi = 0; bi < 4; bi++) {
+        var beam = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.5, 60), beamMat
+        );
+        beam.position.set(0, 30, 0);
+        beam.rotation.y = (bi / 4) * Math.PI;
+        scene.add(beam);
+    }
+
+    // Halo ring around the crystal
+    var haloMat = new THREE.MeshBasicMaterial({
+        color: 0xFFEEAA, transparent: true, opacity: 0.06,
+        side: THREE.DoubleSide, depthWrite: false,
+    });
+    var halo = new THREE.Mesh(
+        new THREE.TorusGeometry(6, 0.8, 4, 32), haloMat
+    );
+    halo.position.y = 7.5;
+    halo.rotation.x = Math.PI / 2;
+    scene.add(halo);
+}
+
+// ============================================================
+//  INFORMATION DATA
+// ============================================================
+var infoData = {
+    throne: {
+        title: 'The Throne of God & The Lamb',
+        verse: '"I did not see a temple in the city, because the Lord God Almighty and the Lamb are its temple. The city does not need the sun or the moon to shine on it, for the glory of God gives it light, and the Lamb is its lamp."\n— Revelation 21:22–23 (NIV)',
+        description: 'In the New Jerusalem, there is no separate temple because God\'s presence fills the entire city. The radiant crystal at the center represents God as the direct, unmediated source of all light and life. Unlike the Old Testament tabernacle and temple — which were specific locations where God\'s presence dwelled behind a veil — the entire New Jerusalem is now fully holy space. The brilliant glow symbolizes that neither sun nor moon is needed; God\'s glory alone illuminates everything, fulfilling the ancient promise that God would dwell directly with His people.',
+    },
+    river: {
+        title: 'The River of the Water of Life',
+        verse: '"Then the angel showed me the river of the water of life, as clear as crystal, flowing from the throne of God and of the Lamb down the middle of the great street of the city."\n— Revelation 22:1–2a (NIV)',
+        description: 'The River of Life flows from the throne of God, crystal clear and life-giving. This imagery echoes the Garden of Eden (Genesis 2:10), where a river flowed out to water the garden. In the New Jerusalem, this river represents the eternal sustenance and spiritual life that flows directly from God to His people. Its crystal clarity symbolizes absolute purity, truth, and the complete removal of all corruption. The river flowing "down the middle of the great street" emphasizes that life-giving grace is central and accessible to all who dwell in the city.',
+    },
+    tree: {
+        title: 'The Tree of Life',
+        verse: '"On each side of the river stood the tree of life, bearing twelve crops of fruit, yielding its fruit every month. And the leaves of the tree are for the healing of the nations."\n— Revelation 22:2 (NIV)',
+        description: 'The Tree of Life, first introduced in the Garden of Eden (Genesis 2:9) and lost after the Fall (Genesis 3:24), reappears in the New Jerusalem — now fully accessible. Its twelve crops of fruit, one for each month, represent the continuous, abundant, and unfailing provision of God throughout eternity. The healing leaves signify the complete restoration of all peoples and nations: every wound, division, and brokenness finally mended. What was lost when humanity was banished from Eden is fully restored in God\'s eternal city.',
+    },
+    gate: {
+        title: 'The Twelve Gates of Pearl',
+        verse: '"It had a great, high wall with twelve gates, and with twelve angels at the gates. On the gates were written the names of the twelve tribes of Israel... The twelve gates were twelve pearls, each gate made of a single pearl."\n— Revelation 21:12, 21 (NIV)',
+        description: 'The twelve gates, each carved from a single pearl, represent access to God\'s eternal city through the covenant history of Israel. Each gate bears the name of one of the twelve tribes, signifying that God\'s plan of salvation is rooted in His promises to His people throughout history. The gates are never shut (Revelation 21:25), symbolizing that access to God is permanently and completely open — there is no threat that could warrant closing them. Pearls, formed through the suffering of an oyster, beautifully symbolize how beauty and glory emerge through hardship and sacrifice.',
+    },
+    wall: {
+        title: 'The Walls of Jasper',
+        verse: '"The wall was made of jasper, and the city of pure gold, as pure as glass."\n— Revelation 21:18 (NIV)',
+        description: 'The massive walls of jasper — a clear, brilliant crystalline stone — represent the holiness, security, and separateness of God\'s dwelling place. The city itself being described as "pure gold, as pure as glass" suggests that God\'s glory shines through everything; nothing is hidden, nothing is opaque. All is radiant and transparent before God. The wall\'s great height of 144 cubits (Revelation 21:17) — a number rich in biblical symbolism (12 × 12) — represents complete, perfect divine protection for all who dwell within.',
+    },
+    foundation: {
+        title: 'The Twelve Foundation Stones',
+        verse: '"The foundations of the city walls were decorated with every kind of precious stone. The first foundation was jasper, the second sapphire, the third agate, the fourth emerald..."\n— Revelation 21:19 (NIV)',
+        description: 'The twelve foundation stones, each a different precious gem, bear the names of the twelve apostles of the Lamb (Revelation 21:14). They represent the beauty and permanence of the apostolic witness upon which the church is built (Ephesians 2:20). The diverse, brilliant colors — jasper, sapphire, chalcedony, emerald, sardonyx, carnelian, chrysolite, beryl, topaz, chrysoprase, jacinth, and amethyst — suggest the multifaceted beauty of God\'s truth and the diverse peoples gathered into one unified city.',
+    },
+    street: {
+        title: 'The Street of Gold',
+        verse: '"The great street of the city was of gold, as pure as transparent glass."\n— Revelation 21:21b (NIV)',
+        description: 'The streets of transparent gold reinforce the theme of purity and divine glory permeating every aspect of the New Jerusalem. What humanity values most highly on earth — gold — is used as common pavement in God\'s eternal city. This dramatic inversion of earthly values reveals that in God\'s presence, the most precious worldly things become ordinary. The transparency of the gold suggests absolute honesty and openness in the restored relationship between God and humanity — nothing hidden, nothing impure, everything illuminated by glory.',
+    },
+};
+
+// ============================================================
+//  INTERACTION
+// ============================================================
+var raycaster = new THREE.Raycaster();
+var mouse = new THREE.Vector2();
+var mouseDown = new THREE.Vector2();
+var panelOpen = false;
+
+function setupInteraction() {
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerdown', function(e) {
+        mouseDown.set(e.clientX, e.clientY);
+    });
+    renderer.domElement.addEventListener('pointerup', function(e) {
+        var dist = Math.hypot(e.clientX - mouseDown.x, e.clientY - mouseDown.y);
+        if (dist < 6) handleClick(e);
+    });
+    panelClose.addEventListener('click', closePanel);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePanel(); });
+}
+
+function onPointerMove(e) {
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    var hits = raycaster.intersectObjects(clickableGroups, true);
+    if (hits.length > 0) {
+        var obj = hits[0].object;
+        while (obj && !obj.userData.infoKey) obj = obj.parent;
+        if (obj && obj.userData.infoKey && infoData[obj.userData.infoKey]) {
+            document.body.style.cursor = 'pointer';
+            showTooltip(e.clientX, e.clientY, infoData[obj.userData.infoKey].title);
+            return;
+        }
+    }
+    document.body.style.cursor = 'default';
+    hideTooltip();
+}
+
+function handleClick(e) {
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    var hits = raycaster.intersectObjects(clickableGroups, true);
+    if (hits.length > 0) {
+        var obj = hits[0].object;
+        while (obj && !obj.userData.infoKey) obj = obj.parent;
+        if (obj && obj.userData.infoKey) {
+            showInfoPanel(obj.userData.infoKey);
+            return;
+        }
+    }
+    if (panelOpen) closePanel();
+}
+
+function showTooltip(x, y, text) {
+    tooltipEl.textContent = text;
+    tooltipEl.style.left = (x + 16) + 'px';
+    tooltipEl.style.top = (y - 14) + 'px';
+    tooltipEl.style.opacity = '1';
+}
+function hideTooltip() { tooltipEl.style.opacity = '0'; }
+
+function showInfoPanel(key) {
+    var data = infoData[key];
+    if (!data) return;
+    panelTitle.textContent = data.title;
+    panelVerse.textContent = data.verse;
+    panelDesc.textContent = data.description;
+    infoPanel.classList.add('visible');
+    panelOpen = true;
+}
+function closePanel() {
+    infoPanel.classList.remove('visible');
+    panelOpen = false;
+}
+
+// ============================================================
+//  ANIMATION
+// ============================================================
+function animate() {
+    requestAnimationFrame(animate);
+    var t = clock.getElapsedTime();
+
+    if (throneCrystalMesh) {
+        throneCrystalMesh.rotation.y = t * 0.35;
+        throneCrystalMesh.rotation.x = Math.sin(t * 0.22) * 0.12;
+    }
+    if (throneRingMesh) throneRingMesh.rotation.z = t * 0.25;
+    if (throneLight) throneLight.intensity = 2.5 + Math.sin(t * 1.2) * 0.5;
+
+    riverUniforms.uTime.value = t;
+    updateThroneParticles(t);
+    updateAmbientDust(t);
+    if (starField) starField.rotation.y = t * 0.008;
+
+    controls.update();
+    if (useComposer) { composer.render(); } else { renderer.render(scene, camera); }
+}
+
+// ============================================================
+//  EVENTS
+// ============================================================
+enterBtn.addEventListener('click', function() {
+    welcomeOverlay.classList.add('hidden');
+    sceneTitle.classList.add('visible');
+    controlsHud.classList.add('visible');
+});
+
+window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (useComposer && composer) composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================
+//  START
+// ============================================================
+document.fonts.ready.then(function() { init(); });
+</script>
+</body>
+</html>
